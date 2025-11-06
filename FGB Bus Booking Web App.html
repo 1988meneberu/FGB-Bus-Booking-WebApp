@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Felege Ghion Bus Ticket Booking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+
+    h1 { color: #333; text-align: center; }
+
+    /* ===== LOGIN PAGE ===== */
+    #loginPage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .login-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    .login-container h2 { color: #28a745; margin-bottom: 20px; }
+
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .login-container button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+
+    .login-container button:hover { background: #218838; }
+
+    .error { color: red; font-size: 0.9em; margin-top: 10px; }
+
+    /* ===== BOOKING SYSTEM ===== */
+    #bookingPage { display: none; padding: 20px; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .logout-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover { background: #c82333; }
+
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 5px;
+      max-width: 700px;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    label { display: block; margin-top: 10px; font-weight: bold; }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 3px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover { background: #218838; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th { background: #28a745; color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== LOGIN PAGE ===================== -->
+  <div id="loginPage">
+    <div class="login-container">
+      <h2>Felege Ghion Login</h2>
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button onclick="login()">Login</button>
+      <p class="error" id="error"></p>
+    </div>
+  </div>
+
+  <!-- ===================== BOOKING PAGE ===================== -->
+  <div id="bookingPage">
+    <div class="top-bar">
+      <h1>Felege Ghion Bus Transport</h1>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <form id="ticketForm">
+      <label for="name">Passenger Name:</label>
+      <input type="text" id="name" required>
+
+      <label for="phone">Phone Number:</label>
+      <input type="tel" id="phone" required placeholder="e.g., +251 912345678">
+
+      <label for="origin">Origin:</label>
+      <select id="origin" required>
+        <option value="">Select Origin</option>
+      </select>
+
+      <label for="destination">Destination:</label>
+      <select id="destination" required>
+        <option value="">Select Destination</option>
+      </select>
+
+      <label for="date">Travel Date:</label>
+      <input type="date" id="date" required>
+
+      <label for="seat">Seat Number:</label>
+      <select id="seat" required>
+        <option value="">Select Seat</option>
+      </select>
+
+      <label for="amount">Birr Amount:</label>
+      <input type="number" id="amount" required>
+
+      <label for="ticketNumber">Ticket Number:</label>
+      <input type="text" id="ticketNumber" required>
+
+      <label for="comment">Comment:</label>
+      <textarea id="comment"></textarea>
+
+      <button type="submit">Book Ticket</button>
+    </form>
+
+    <label for="exportDestination">Export Excel for Destination:</label>
+    <input type="text" id="exportDestination" placeholder="Enter destination to export">
+    <button id="exportBtn">Export to Excel</button>
+
+    <table id="ticketTable">
+      <thead>
+        <tr>
+          <th>Seat Number</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Travel Date</th>
+          <th>Birr Amount</th>
+          <th>Ticket Number</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // --- LOGIN SYSTEM ---
+    const loginPage = document.getElementById("loginPage");
+    const bookingPage = document.getElementById("bookingPage");
+
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const error = document.getElementById("error");
+
+      // Example credentials
+      const validUsername = "admin";
+      const validPassword = "12345";
+
+      if (username === validUsername && password === validPassword) {
+        localStorage.setItem("loggedIn", "true");
+        loginPage.style.display = "none";
+        bookingPage.style.display = "block";
+      } else {
+        error.textContent = "Invalid username or password!";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedIn");
+      bookingPage.style.display = "none";
+      loginPage.style.display = "flex";
+    }
+
+    // Show correct page on load
+    window.onload = function() {
+      if (localStorage.getItem("loggedIn") === "true") {
+        loginPage.style.display = "none";
+        bookingPage.style.display = "block";
+      } else {
+        loginPage.style.display = "flex";
+        bookingPage.style.display = "none";
+      }
+    };
+
+    // --- BOOKING SYSTEM ---
+    document.addEventListener('DOMContentLoaded', () => {
+      const originSelect = document.getElementById('origin');
+      const destinationSelect = document.getElementById('destination');
+      const cities = ["Addis Ababa", "Jimma", "Dilla", "Dessie1", "Dessie2", "Deridewa", "Alamata", "Woldia"];
+
+      cities.forEach(city => {
+        const originOption = document.createElement('option');
+        originOption.value = city;
+        originOption.textContent = city;
+        originSelect.appendChild(originOption);
+
+        const destinationOption = document.createElement('option');
+        destinationOption.value = city;
+        destinationOption.textContent = city;
+        destinationSelect.appendChild(destinationOption);
+      });
+    });
+
+    const ticketForm = document.getElementById('ticketForm');
+    const ticketTable = document.getElementById('ticketTable').getElementsByTagName('tbody')[0];
+    const exportBtn = document.getElementById('exportBtn');
+    const seatSelect = document.getElementById('seat');
+    const dateInput = document.getElementById('date');
+    const destinationInput = document.getElementById('destination');
+    const exportDestinationInput = document.getElementById('exportDestination');
+
+    const allSeats = Array.from({ length: 52 }, (_, i) => i + 1);
+    let tickets = [];
+
+    function updateFreeSeats() {
+      const date = dateInput.value;
+      const destination = destinationInput.value;
+
+      if (!date || !destination) {
+        seatSelect.innerHTML = '<option value="">Select Seat</option>';
+        return;
+      }
+
+      const bookedSeats = tickets
+        .filter(ticket => ticket.date === date && ticket.destination === destination)
+        .map(ticket => ticket.seat);
+
+      const freeSeats = allSeats.filter(seat => !bookedSeats.includes(seat));
+
+      seatSelect.innerHTML = '<option value="">Select Seat</option>';
+      freeSeats.forEach(seat => {
+        const option = document.createElement('option');
+        option.value = seat;
+        option.textContent = seat;
+        seatSelect.appendChild(option);
+      });
+    }
+
+    dateInput.addEventListener('change', updateFreeSeats);
+    destinationInput.addEventListener('change', updateFreeSeats);
+
+    ticketForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const seat = parseInt(seatSelect.value);
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const origin = document.getElementById('origin').value;
+      const destination = destinationInput.value;
+      const date = dateInput.value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const ticketNumber = document.getElementById('ticketNumber').value.trim();
+      const comment = document.getElementById('comment').value.trim();
+
+      const bookedSeats = tickets
+        .filter(ticket => ticket.date === date && ticket.destination === destination)
+        .map(ticket => ticket.seat);
+
+      if (bookedSeats.includes(seat)) {
+        alert(`Seat number ${seat} is already booked for ${destination} on ${date}!`);
+        return;
+      }
+
+      const newTicket = { seat, name, phone, origin, destination, date, amount, ticketNumber, comment };
+      tickets.push(newTicket);
+      addTicketToTable(newTicket);
+
+      ticketForm.reset();
+      updateFreeSeats();
+    });
+
+    function addTicketToTable(ticket) {
+      const row = ticketTable.insertRow();
+      row.insertCell(0).textContent = ticket.seat;
+      row.insertCell(1).textContent = ticket.name;
+      row.insertCell(2).textContent = ticket.phone;
+      row.insertCell(3).textContent = ticket.origin;
+      row.insertCell(4).textContent = ticket.destination;
+      row.insertCell(5).textContent = ticket.date;
+      row.insertCell(6).textContent = ticket.amount;
+      row.insertCell(7).textContent = ticket.ticketNumber;
+      row.insertCell(8).textContent = ticket.comment;
+    }
+
+    exportBtn.addEventListener('click', function() {
+      const filterDestination = exportDestinationInput.value.trim();
+
+      let exportTickets = tickets;
+      if (filterDestination) {
+        exportTickets = tickets.filter(
+          t => t.destination.toLowerCase() === filterDestination.toLowerCase()
+        );
+      }
+
+      if (exportTickets.length === 0) {
+        alert('No tickets found for this destination!');
+        return;
+      }
+
+      const sortChoice = prompt(
+        "How would you like to sort?\n1. Seat Number Ascending\n2. Seat Number Descending\n3. Travel Date Ascending\n4. Travel Date Descending",
+        "1"
+      );
+
+      switch (sortChoice) {
+        case "1":
+          exportTickets.sort((a, b) => a.seat - b.seat);
+          break;
+        case "2":
+          exportTickets.sort((a, b) => b.seat - a.seat);
+          break;
+        case "3":
+          exportTickets.sort((a, b) => new Date(a.date) - new Date(b.date));
+          break;
+        case "4":
+          exportTickets.sort((a, b) => new Date(b.date) - new Date(a.date));
+          break;
+        default:
+          alert("Invalid choice! Defaulting to Seat Number Ascending.");
+          exportTickets.sort((a, b) => a.seat - b.seat);
+      }
+
+      let tableHTML = "<table border='1'><tr>";
+      const headers = [
+        'Seat Number','Name','Phone','Origin','Destination',
+        'Travel Date','Birr Amount','Ticket Number','Comment'
+      ];
+      headers.forEach(header => (tableHTML += `<th>${header}</th>`));
+      tableHTML += "</tr>";
+
+      exportTickets.forEach(ticket => {
+        tableHTML += "<tr>";
+        Object.values(ticket).forEach(val => (tableHTML += `<td>${val}</td>`));
+        tableHTML += "</tr>";
+      });
+      tableHTML += "</table>";
+
+      const blob = new Blob([tableHTML], { type: "application/vnd.ms-excel" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bus_tickets_${filterDestination || "all"}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
